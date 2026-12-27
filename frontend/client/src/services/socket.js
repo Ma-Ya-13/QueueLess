@@ -1,57 +1,59 @@
 import { io } from "socket.io-client";
 
-const SOCKET_URL = "http://localhost:5000";
+const SOCKET_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
+).replace(/\/+$/, "");
 
 export const createSocket = (role) => {
 
-    const socket = io(SOCKET_URL, {
+  const socket = io(SOCKET_URL, {
 
-        withCredentials: true,
+    withCredentials: true,
 
-        autoConnect: false,
+    autoConnect: false,
 
-        auth: {
-            role: role
-        },
+    auth: {
+      role: role,
+    },
 
-        reconnection: true,
+    reconnection: true,
 
-        reconnectionAttempts: Infinity,
+    reconnectionAttempts: Infinity,
 
-        reconnectionDelay: 1000
+    reconnectionDelay: 1000,
 
-    });
-
-
-    // Successful connection
-
-    socket.on("connect", () => {
-
-        console.log("Socket connected:", socket.id);
-
-    });
+  });
 
 
-    // Connection failure
+  // Successful connection
 
-    socket.on("connect_error", (error) => {
+  socket.on("connect", () => {
 
-        console.error(
-            "Socket connection error:",
-            error.message
-        );
+    console.log("Socket connected:", socket.id);
 
-    });
+  });
 
 
-    // Disconnection
+  // Connection failure
 
-    socket.on("disconnect", (reason) => {
+  socket.on("connect_error", (error) => {
 
-        console.log("Socket disconnected:", reason);
+    console.error(
+      "Socket connection error:",
+      error.message
+    );
 
-    });
+  });
 
 
-    return socket;
+  // Disconnection
+
+  socket.on("disconnect", (reason) => {
+
+    console.log("Socket disconnected:", reason);
+
+  });
+
+
+  return socket;
 };
